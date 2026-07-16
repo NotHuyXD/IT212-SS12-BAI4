@@ -1,0 +1,192 @@
+📄 FILE 01: File text chứa Prompt sinh Test Data & Unit TestĐể AI thực hiện trọn vẹn và chính xác đồng thời cả 3 tác vụ nặng (Thiết kế Test Case, Sinh 50 dòng CSV chuẩn Việt Nam, Viết mã nguồn JUnit 5), ta sử dụng một Mega-Prompt có cấu trúc phân tầng ràng buộc nghiêm ngặt:Plaintext[Vai trò]
+Bạn là một Chuyên gia Kiểm thử Tự động hóa (Senior QA Automation Engineer) kiêm Chuyên gia Bảo mật Phần mềm tại Ngân hàng số, có tư duy sắc bén về kỹ thuật phân vùng tương đương (Equivalent Partitioning) và phân tích giá trị biên (Boundary Value Analysis).
+
+[Ngữ cảnh & Tác vụ]
+API chức năng "Đăng ký mở tài khoản cơ bản" từ Bài 03 đã hoàn thành (Request gồm: fullName, phone, email, citizenId; Service xử lý check trùng email, trùng citizenId và dùng SecureRandom tự động sinh số tài khoản 10 số). Trước khi bàn giao tích hợp, nhiệm vụ của bạn là lập kế hoạch kiểm thử toàn diện cho API này.
+
+[Ràng buộc thực hiện]
+1. Thiết kế Test Case: Lập bảng danh sách kịch bản kiểm thử bao gồm đầy đủ 3 nhóm:
+   - Positive Test Cases: Các luồng chạy thành công (Happy Path).
+   - Negative Test Cases: Các luồng dữ liệu lỗi (để trống, sai định dạng email, sai đầu số phone, trùng lặp dữ liệu DB).
+   - Boundary Test Cases: Các trường hợp biên độ dài (Ví dụ: citizenId khuyết hoặc thừa số, phone thiếu số).
+2. Sinh dữ liệu giả lập (Mock Data CSV):
+   - Sinh cấu trúc dữ liệu gồm 50 dòng, định dạng chuẩn file CSV, có dòng tiêu đề (fullName, phone, email, citizenId).
+   - Ràng buộc dữ liệu: Dữ liệu phải ngẫu nhiên nhưng phải thuần Việt (Họ tên tiếng Việt có dấu, Số điện thoại bắt buộc phải bắt đầu bằng các đầu số nhà mạng Việt Nam như 03, 05, 07, 08, 09 hoặc +84, Số citizenId phải đúng quy chuẩn CCCD 12 số).
+3. Sinh mã Unit Test:
+   - Viết lớp kiểm thử Java sử dụng thư viện JUnit 5 kết hợp Mockito framework (Sử dụng @Mock cho UserRepository, AccountRepository và @InjectMocks cho AccountServiceImpl).
+   - Viết các test method bao phủ ít nhất 3 kịch bản lớn: Đăng ký thành công, Đăng ký thất bại do trùng Email, Đăng ký thất bại do trùng Số CCCD.
+
+[Định dạng đầu ra]
+Trình bày rõ ràng thành 3 phân đoạn độc lập bằng tiếng Việt trong các khối code Markdown:
+- Phân đoạn 1: Bảng danh sách Test Case.
+- Phân đoạn 2: Khối code chứa nội dung 50 dòng của file mockup_customers.csv.
+- Phân đoạn 3: Khối code Java chứa mã nguồn lớp JUnit 5 Test.
+📊 FILE 02: Bảng danh sách Test Case (Markdown Format)BẢNG ĐẶC TẢ KỊCH BẢN KIỂM THỬ (TEST SPECIFICATION)Tính năng: Đăng ký mở tài khoản cơ bản trực tuyếnMôi trường kiểm thử: Staging / Junit AutomationMã TCPhân LoạiThành PhầnMô Tả Kịch Bản Kiểm ThửDữ Liệu Kiểm Thử (Input)Kết Quả Mong Đợi (Expected Output)TC-01PositiveToàn bộĐăng ký thành công với đầy đủ dữ liệu hợp lệ và sạch.fullName="Dương Gia Huy",phone="0912345678",email="huy.duong@gmail.com",citizenId="036096001234"HTTP Status 201 (Created).Trả về accountId, accountNumber 10 số, status="ACTIVE".TC-02NegativefullNameGửi request khi trường họ tên bị bỏ trống (Null/Blank).fullName="", phone="0912345678",...HTTP Status 400 (Bad Request).Thông báo: "Họ và tên không được để trống."TC-03NegativeemailNhập địa chỉ email sai cấu trúc định dạng chuẩn kỹ thuật.email="huy.duong.gmail.com"HTTP Status 400 (Bad Request).Thông báo: "Địa chỉ email không đúng định dạng cấu trúc chuẩn."TC-04NegativephoneNhập số điện thoại sai định dạng đầu số của nhà mạng Việt Nam.phone="0123456789" (Đầu số 012 cũ)HTTP Status 400 (Bad Request).Thông báo: "Số điện thoại không đúng định dạng Việt Nam."TC-05BoundarycitizenIdNhập số CCCD bị thiếu ký tự (Biên dưới độ dài).citizenId="123456789" (9 chữ số)HTTP Status 400 (Bad Request).Thông báo: "Số CCCD bắt buộc phải bao gồm đúng 12 chữ số."TC-06BoundarycitizenIdNhập số CCCD bị thừa ký tự (Biên trên độ dài).citizenId="1234567890123" (13 chữ số)HTTP Status 400 (Bad Request).Thông báo: "Số CCCD bắt buộc phải bao gồm đúng 12 chữ số."TC-07NegativeNghiệp vụHệ thống từ chối mở tài khoản khi phát hiện Email đã tồn tại.email="huy.duong@gmail.com" (Đã có trong DB)HTTP Status 409 (Conflict).Thông báo: "Địa chỉ Email này đã tồn tại trên hệ thống."TC-08NegativeNghiệp vụHệ thống từ chối mở tài khoản khi phát hiện số CCCD đã tồn tại.citizenId="036096001234" (Đã có trong DB)HTTP Status 409 (Conflict).Thông báo: "Số Căn cước công dân này đã tồn tại trên hệ thống."🗃️ FILE 03: File dữ liệu kiểm thử mock_customers.csvDưới đây là nội dung văn bản của 50 dòng dữ liệu giả lập chuẩn Việt Nam (bao gồm dòng tiêu đề). Bạn hãy copy toàn bộ khối text này và lưu thành tệp tin mock_customers.csv:Đoạn mãfullName,phone,email,citizenId
+Nguyen Van An,0912345678,an.nguyen@gmail.com,001096001234
+Tran Thi Binh,0382345678,binh.tran@yahoo.com,002096005678
+Le Hoang Cuong,0772345678,cuong.le@hotmail.com,003096009012
+Pham Minh Dang,0562345678,dang.pham@outlook.com,004096003456
+Hoang Thu Giang,0892345678,giang.hoang@gmail.com,005096007890
+Vu Duc Hai,0901234567,hai.vu@gmail.com,006096001122
+Dang Thi Huong,0351234567,huong.dang@yahoo.com,007096003344
+Bui Van Hung,0761234567,hung.bui@hotmail.com,008096005566
+Ngo Minh Khoa,0581234567,khoa.ngo@outlook.com,009096007788
+Do Thi Lan,0881234567,lan.do@gmail.com,010096009900
+Hoang Van Long,0921234567,long.hoang@gmail.com,011096002233
+Nguyen Thi Mai,0323456789,mai.nguyen@yahoo.com,012096004455
+Tran Duc Nam,0703456789,nam.tran@hotmail.com,013096006677
+Le Thi Ngoc,0523456789,ngoc.le@outlook.com,014096008899
+Pham Thanh Phong,0863456789,phong.pham@gmail.com,015096001111
+Hoang Dinh Quan,0934567890,quan.hoang@gmail.com,016096002222
+Vu Thi Quynh,0334567890,quynh.vu@yahoo.com,017096003333
+Dang Van Sang,0794567890,sang.dang@hotmail.com,018096004444
+Bui Thi Tam,0594567890,tam.bui@outlook.com,019096005555
+Ngo Van Tai,0814567890,tai.ngo@gmail.com,020096006666
+Do Minh Tam,0945678901,tam.do@gmail.com,021096007777
+Nguyen Thanh Thao,0345678901,thao.nguyen@yahoo.com,022096008888
+Tran Van Thinh,0785678901,thinh.tran@hotmail.com,023096009999
+Le Thi Thuy,0395678901,thuy.le@outlook.com,024096001212
+Pham Minh Tien,0825678901,tien.pham@gmail.com,025096003434
+Hoang Thi Tu,0966789012,tu.hoang@gmail.com,026096005656
+Vu Van Tuan,0366789012,tuan.vu@yahoo.com,027096007878
+Dang Thi Van,0766789012,van.dang@hotmail.com,028096009090
+Bui Minh Viet,0566789012,viet.bui@outlook.com,029096001313
+Ngo Thi Xuan,0836789012,xuan.ngo@gmail.com,030096002424
+Duong Gia Huy,0977890123,huy.duong@gmail.com,031096003535
+Nguyen Dinh Chinh,0377890123,chinh.nguyen@yahoo.com,032096004646
+Tran Quang Dieu,0777890123,dieu.tran@hotmail.com,033096005757
+Le Hoang Hiep,0577890123,hiep.le@outlook.com,034096006868
+Pham Van Khai,0847890123,khai.pham@gmail.com,035096007979
+Hoang Le Khanh,0988901234,khanh.hoang@gmail.com,036096008080
+Vu Van Minh,0388901234,minh.vu@yahoo.com,037096009191
+Dang Thi Nga,0788901234,nga.dang@hotmail.com,038096001235
+Bui Hong Phuc,0588901234,phuc.bui@outlook.com,039096002346
+Ngo Van Phuong,0858901234,phuong.ngo@gmail.com,040096003457
+Do Dang Quan,0919012345,quan.do@gmail.com,041096004568
+Nguyen Thi Son,0399012345,son.nguyen@yahoo.com,042096005679
+Tran Duc Tai,0799012345,tai.tran@hotmail.com,043096006780
+Le Minh Tam,0599012345,tam.le@outlook.com,044096007891
+Pham Thi Thanh,0819012345,thanh.pham@gmail.com,045096008902
+Hoang Van Toan,0909123456,toan.hoang@gmail.com,046096009013
+Vu Dinh Trinh,0329123456,trinh.vu@yahoo.com,047096001224
+Dang Van Truong,0709123456,truong.dang@hotmail.com,048096002335
+Bui Thi Tuong,0529123456,tuong.bui@outlook.com,049096003446
+Ngo Hoang Vinh,0869123456,vinh.ngo@gmail.com,050096004557
+💻 FILE 04: Mã nguồn class JUnit TestDưới đây là mã nguồn class kiểm thử AccountServiceImplTest sử dụng cấu trúc JUnit 5 phối hợp cùng các tính năng Mockito của Spring Boot nhằm cách ly hoàn toàn tầng DB thô:Javapackage com.bank.account.service;
+
+import com.bank.account.dto.AccountRequest;
+import com.bank.account.dto.AccountResponse;
+import com.bank.account.entity.Account;
+import com.bank.account.entity.User;
+import com.bank.account.exception.DuplicateResourceException;
+import com.bank.account.repository.AccountRepository;
+import com.bank.account.repository.UserRepository;
+import com.bank.account.service.impl.AccountServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+/**
+ * Automated Unit Test class for AccountServiceImpl using JUnit 5 and Mockito framework.
+ * Tests edge cases and logical branching of online bank account opening feature.
+ */
+@ExtendWith(MockitoExtension.class)
+class AccountServiceImplTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private AccountRepository accountRepository;
+
+    @InjectMocks
+    private AccountServiceImpl accountService;
+
+    private AccountRequest validRequest;
+
+    @BeforeEach
+    void setUp() {
+        // Cấu hình mẫu dữ liệu hợp lệ (TC-01 Happy Path Context)
+        validRequest = AccountRequest.builder()
+                .fullName("Dương Gia Huy")
+                .phone("0977890123")
+                .email("huy.duong@gmail.com")
+                .citizenId("031096003535")
+                .build();
+    }
+
+    @Test
+    @DisplayName("Kịch bản 1: Mở tài khoản trực tuyến thành công với payload dữ liệu sạch hợp lệ")
+    void testOpenBasicAccount_Success() {
+        // Arrange: Cấu hình mock hành vi giả định của các Repository liên kết
+        when(userRepository.existsByEmail(validRequest.getEmail())).thenReturn(false);
+        when(userRepository.existsByCitizenId(validRequest.getCitizenId())).thenReturn(false);
+        
+        // Mock hành vi trả về của DB sau khi thực hiện lệnh save()
+        User mockSavedUser = User.builder().id(1L).email(validRequest.getEmail()).build();
+        Account mockSavedAccount = Account.builder().id(100L).accountNumber("8888888888").status("ACTIVE").build();
+        
+        when(userRepository.save(any(User.class))).thenReturn(mockSavedUser);
+        when(accountRepository.save(any(Account.class))).thenReturn(mockSavedAccount);
+        // Giả lập cơ chế check vòng lặp số tài khoản ngẫu nhiên không bị va chạm bản ghi
+        when(accountRepository.existsByAccountNumber(anyString())).thenReturn(false);
+
+        // Act: Thực thi phương thức nghiệp vụ kiểm thử
+        AccountResponse response = accountService.openBasicAccount(validRequest);
+
+        // Assert: Xác thực tính toàn vẹn của kết quả trả về
+        assertNotNull(response);
+        assertEquals(100L, response.getAccountId());
+        assertEquals("ACTIVE", response.getStatus());
+        assertEquals(10, response.getAccountNumber().length()); // Đảm bảo độ dài số tài khoản là 10 số
+
+        // Kiểm tra xem luồng xử lý có lưu thực thể xuống DB hay không
+        verify(userRepository, times(1)).save(any(User.class));
+        verify(accountRepository, times(1)).save(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Kịch bản 2: Báo lỗi và ngăn chặn xử lý khi phát hiện Email đầu vào đã trùng lặp dữ liệu")
+    void testOpenBasicAccount_FailedDueToDuplicateEmail() {
+        // Arrange: Giả lập repository check trùng Email trả về true
+        when(userRepository.existsByEmail(validRequest.getEmail())).thenReturn(true);
+
+        // Act & Assert: Ép kiểm tra việc ném ngoại lệ DuplicateResourceException
+        DuplicateResourceException exception = assertThrows(DuplicateResourceException.class, () -> {
+            accountService.openBasicAccount(validRequest);
+        });
+
+        assertEquals("Địa chỉ Email này đã tồn tại trên hệ thống.", exception.getMessage());
+        
+        // Biện chứng an toàn: Lỗi ném ra lập tức nên các lệnh save() tuyệt đối không được gọi
+        verify(userRepository, never()).save(any(User.class));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Kịch bản 3: Báo lỗi và ngắt tiến trình khi phát hiện số CCCD (Citizen ID) đã được đăng ký trước")
+    void testOpenBasicAccount_FailedDueToDuplicateCitizenId() {
+        // Arrange: Giả lập check trùng Email bằng false nhưng trùng CCCD bằng true
+        when(userRepository.existsByEmail(validRequest.getEmail())).thenReturn(false);
+        when(userRepository.existsByCitizenId(validRequest.getCitizenId())).thenReturn(true);
+
+        // Act & Assert: Ép kiểm tra việc ném ngoại lệ hệ thống
+        DuplicateResourceException exception = assertThrows(DuplicateResourceException.class, () -> {
+            accountService.openBasicAccount(validRequest);
+        });
+
+        assertEquals("Số Căn cước công dân này đã tồn tại trên hệ thống.", exception.getMessage());
+
+        // Kiểm tra bảo mật: Không có bất kỳ dữ liệu rác nào được chèn vào DB khi gãy tiến trình biên
+        verify(userRepository, never()).save(any(User.class));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+}
